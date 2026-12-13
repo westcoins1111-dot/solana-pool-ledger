@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#103d34" />
+    <meta
+      name="description"
+      content="Compare Solana DEX volume, reserves and pool marks with CoinGecko market references, down to the pool address."
+    />
+    <title>Pool Ledger · Solana market research</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#overview">Skip to research</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" href="#overview" aria-label="Pool Ledger overview"
+          ><i class="mark" aria-hidden="true"><i></i><i></i><i></i></i>Pool
+          Ledger</a
+        >
+        <nav aria-label="Sections">
+          <a href="#evidence">Pool evidence</a><a href="#method">Method</a>
+        </nav>
+        <span class="imprint">Westcoins Research</span>
+      </div>
+    </header>
+    <main id="overview" class="wrap">
+      <div class="edition">
+        <span class="network"><i></i> Solana mainnet</span
+        ><span id="stamp">Loading snapshot…</span
+        ><button type="button" id="refresh" disabled>↻ Refresh data</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="section-kicker">Market structure</div>
+      <h1>Where the volume flows.</h1>
+      <p class="deck">
+        Compare each venue’s share of trading with its share of pool reserves.
+      </p>
+      <div id="pairs" class="chips" role="group" aria-label="Token pair"></div>
+      <section class="hero" aria-label="Selected market">
+        <div class="lead">
+          <div class="section-kicker light" id="pairLabel">Pair snapshot</div>
+          <h2 id="headline">Loading pool evidence…</h2>
+          <p id="leadCopy"></p>
+          <button id="copy" disabled>
+            Copy research note <span aria-hidden="true">⧉</span>
+          </button>
+        </div>
+        <div class="price">
+          <div class="section-kicker light" id="priceLabel">Price history</div>
+          <div class="price-top">
+            <b id="usd">—</b><span id="change"></span>
+          </div>
+          <div id="spark" aria-label="Seven-day USD price chart"></div>
+          <div class="axis">
+            <span>7 days ago</span><span>Latest sample</span>
+          </div>
+        </div>
+      </section>
+      <div class="metrics" aria-label="Market totals">
+        <div><span>24h sample volume</span><b id="volume">—</b></div>
+        <div><span>Sample reserves</span><b id="reserve">—</b></div>
+        <div><span>Eligible pools</span><b id="count">—</b></div>
+        <div><span>Cross-price reference</span><b id="reference">—</b></div>
+      </div>
+      <p class="credit">
+        <a href="https://www.coingecko.com/en/api">Powered by CoinGecko API</a>
+        · <a href="https://www.geckoterminal.com/">Powered by GeckoTerminal</a>
+      </p>
+      <div class="panels">
+        <section class="panel">
+          <div class="section-kicker">Venue comparison</div>
+          <h2>Flow vs. reserves</h2>
+          <p class="sub">
+            Share of selected pools by venue. Gap is measured in percentage
+            points.
+          </p>
+          <div class="legend">
+            <span><i class="sw flow"></i>24h volume</span
+            ><span><i class="sw depth"></i>Reserves</span>
+          </div>
+          <div id="venues"></div>
+        </section>
+        <section class="panel band">
+          <div class="section-kicker">Price alignment</div>
+          <h2>Inside the band</h2>
+          <p class="sub">
+            How much 24h volume belongs to pools currently priced near the
+            reference?
+          </p>
+          <div
+            id="bands"
+            class="chips small"
+            role="group"
+            aria-label="Reference tolerance"
+          ></div>
+          <div class="band-stat">
+            <b id="inside">—</b><span>of sampled volume</span>
+          </div>
+          <div id="bandBar" class="bandbar" aria-hidden="true"></div>
+          <div id="bandKey"></div>
+          <p class="footnote">
+            The band compares the latest pool mark with the reference. Trades
+            throughout the day may have occurred at different prices.
+          </p>
+        </section>
+      </div>
+      <section class="panel evidence" id="evidence">
+        <div class="section-kicker">Source records</div>
+        <div class="heading-row">
+          <h2>Pool evidence</h2>
+          <button id="csv" disabled>Download CSV ↓</button>
+        </div>
+        <p class="sub" id="coverage"></p>
+        <div class="tools">
+          <label
+            >Venue
+            <select id="venue" aria-label="Evidence venue"></select></label
+          ><label
+            >Sort by
+            <select id="order">
+              <option value="volume">24h volume</option>
+              <option value="reserve">Reserves</option>
+              <option value="bps">Absolute price gap</option>
+            </select></label
+          >
+        </div>
+        <div class="scroll">
+          <table>
+            <caption class="sr">
+              Pools for the selected token pair
+            </caption>
+            <thead>
+              <tr>
+                <th>Pool address</th>
+                <th>Venue</th>
+                <th>24h volume</th>
+                <th>Reserves</th>
+                <th>Pool mark</th>
+                <th>Gap (bp)</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="evidenceNote" class="footnote"></p>
+      </section>
+      <section id="method" class="method">
+        <div>
+          <div class="section-kicker">Method</div>
+          <h2>Reading the ledger</h2>
+        </div>
+        <div>
+          <h3>Which pools qualify?</h3>
+          <p>
+            Each pair uses page one of GeckoTerminal’s Solana pool search. Both
+            mint addresses must match. We count each pool address once and
+            include pools with at least $1,000 in reported reserves and positive
+            24h volume. Other pools and venues can be absent.
+          </p>
+          <h3>What does the gap measure?</h3>
+          <p>
+            A venue’s volume share minus its reserve share tells you where
+            turnover is concentrated within the sample. Reserves are the
+            provider’s USD pool valuation. Trade size, fees and slippage affect
+            executable liquidity.
+          </p>
+          <h3>How are prices compared?</h3>
+          <p>
+            We divide the base token’s CoinGecko USD market price by the quote
+            token’s USD price. Pool marks use the same quote-per-base convention
+            in either mint order. One basis point is 0.01%. Missing marks stay
+            in the volume denominator and appear as unpriced.
+          </p>
+          <h3>When was this measured?</h3>
+          <p id="timing"></p>
+          <p>
+            <a id="rawSource" href="https://www.geckoterminal.com/"
+              >Inspect pool search ↗</a
+            >
+            ·
+            <a id="marketSource" href="https://www.coingecko.com/en/api"
+              >Inspect reference markets ↗</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot-inner">
+        <strong>Pool Ledger</strong
+        ><span
+          ><a href="https://www.coingecko.com/en/api"
+            >Powered by CoinGecko API</a
+          >
+          ·
+          <a href="https://www.geckoterminal.com/"
+            >Powered by GeckoTerminal</a
+          ></span
+        >
+      </div>
+    </footer>
+  </body>
+</html>
