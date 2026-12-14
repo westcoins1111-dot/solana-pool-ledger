@@ -1,4 +1,4 @@
-import { ASSETS, fetchSnapshot, summarize } from './ledger.mjs';
+import { ASSETS, fetchSnapshot, summarize, snapshotId, concentration } from './ledger.mjs';
 
 const el = (id) => document.getElementById(id);
 const compact = new Intl.NumberFormat('en-US', {
@@ -37,6 +37,7 @@ const node = (tag, text, className) => {
 };
 
 let snapshot, pair, summary, reference, note;
+let archived = false;
 const query = new URLSearchParams(location.search);
 const limits = [10, 25, 50, 100];
 let selected = 0,
@@ -49,6 +50,8 @@ function updateLink() {
   const p = snapshot.pairs[selected];
   url.searchParams.set('pair', p.base + '-' + p.quote);
   url.searchParams.set('band', String(tolerance));
+  if (archived) url.searchParams.set('snapshot', snapshotId(snapshot.asOf));
+  else url.searchParams.delete('snapshot');
   history.replaceState(null, '', url);
 }
 
@@ -238,10 +241,9 @@ function draw(resetVenue = false) {
   );
   el('stamp').textContent = 'Snapshot · ' + time(snapshot.asOf);
   el('pairLabel').textContent = market + ' · Venue finding';
-  const head =
-    summary.groups.length === 1
-      ? venueName(leader.id) + ' is the only venue in this sample.'
-      : venueName(leader.id) + ' has the largest volume-share gap.';
+  const {largest, share: largestShare, nextLeader} = concentration(summary, reference, tolerance);
+  const head = 'One ' + venueName(largest.venue) + ' pool accounts for ' +
+    pct(largestShare) + ' of sampled volume.';
   const detail =
     venueName(leader.id) +
     ' handles ' +
@@ -250,18 +252,24 @@ function draw(resetVenue = false) {
     pct(leader.reserveShare) +
     ' of reserves, a ' +
     signed(leader.gap) +
-    ' percentage-point gap.';
+    ' percentage-point gap.' +
+    (nextLeader ? ' Excluding the largest pool, ' + venueName(nextLeader.id) +
+      ' leads the remaining sample by volume share minus reserve share (' + signed(nextLeader.gap) + ' pp).' : '');
   el('headline').textContent = head;
   el('leadCopy').textContent = detail;
   const share = new URL(location.pathname, location.origin);
   share.searchParams.set('pair', pair.base + '-' + pair.quote);
   share.searchParams.set('band', String(tolerance));
+  if (archived) share.searchParams.set('snapshot', snapshotId(snapshot.asOf));
+  const shareLabel = archived ? 'Published snapshot' : 'Live capture · attach the full evidence JSON. Web link opens the published example';
+  el('shareHint').textContent = archived ? 'The note links to this dated snapshot.' :
+    'Attach the full evidence JSON when sharing this live capture. The web link opens the published example.';
   note =
     market +
     ' on Solana · ' +
     time(snapshot.asOf) +
     '\n' +
-    detail +
+    head + ' ' + detail +
     '\n' +
     summary.pools.length +
     ' eligible pools from page one. ' +
@@ -269,7 +277,7 @@ function draw(resetVenue = false) {
     ' of sampled volume belongs to pools now within ±' +
     tolerance +
     ' bp of the reference.\n' +
-    share.href +
+    shareLabel + ' · ' + share.href +
     '\nPowered by CoinGecko API (https://www.coingecko.com/en/api) and GeckoTerminal (https://www.geckoterminal.com/).';
   el('priceLabel').textContent = pair.base + ' market price · 7 days · USD';
   el('usd').textContent = '$' + decimal.format(base.usd);
@@ -316,7 +324,7 @@ function draw(resetVenue = false) {
     ASSETS[pair.base].id +
     ',' +
     ASSETS[pair.quote].id;
-  el('csv').disabled = el('copy').disabled = false;
+  el('csv').disabled = el('copy').disabled = el('bundle').disabled = false;
 }
 
 function downloadEvidence() {
@@ -383,6 +391,14 @@ function downloadEvidence() {
 el('order').addEventListener('change', renderEvidence);
 el('venue').addEventListener('change', renderEvidence);
 el('csv').addEventListener('click', downloadEvidence);
+el('bundle').addEventListener('click', () => {
+  const evidence = { pair: pair.base + '-' + pair.quote, bandBps: tolerance, note, snapshot };
+  const link = node('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(evidence, null, 2)], {type: 'application/json'}));
+  link.download = 'pool-ledger-' + snapshotId(snapshot.asOf) + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
 el('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(note);
@@ -398,6 +414,8 @@ el('refresh').addEventListener('click', async () => {
     snapshot = await fetchSnapshot((message) => {
       el('status').textContent = message;
     });
+    archived = false;
+    updateLink();
     draw();
     el('status').textContent = 'All four markets refreshed.';
   } catch {
@@ -409,17 +427,23 @@ el('refresh').addEventListener('click', async () => {
   }
 });
 try {
-  const response = await fetch('./data/snapshot.json');
+  const id = query.get('snapshot');
+  if (id !== null && !/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(id)) throw Error('Invalid snapshot');
+  const response = await fetch(id ? './data/snapshots/' + id + '.json' : './data/snapshot.json');
   if (!response.ok) throw new Error('Snapshot unavailable');
   snapshot = await response.json();
+  if (id && snapshotId(snapshot.asOf) !== id) throw Error('Wrong snapshot');
+  archived = true;
   const initialPair = snapshot.pairs.findIndex(
     (p) => p.base + '-' + p.quote === query.get('pair'),
   );
   selected = Math.max(0, initialPair);
+  updateLink();
   draw(true);
 } catch {
+  snapshot = null;
   el('status').textContent =
-    'The saved snapshot could not load. Select Refresh data to query the providers.';
+    'The requested snapshot could not load. Refresh data to start a separate live capture.';
 } finally {
   el('refresh').disabled = false;
 }

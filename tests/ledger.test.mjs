@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { ASSETS, PAIRS, poolRows, summarize } from '../ledger.mjs';
+import { ASSETS, PAIRS, poolRows, summarize, concentration, snapshotId } from '../ledger.mjs';
 
 function record(
   id,
@@ -74,6 +74,8 @@ test('the shipped snapshot covers every configured pair with consistent totals a
   const s = JSON.parse(
     await readFile(new URL('../data/snapshot.json', import.meta.url), 'utf8'),
   );
+  const archive = await readFile(new URL('../data/snapshots/' + snapshotId(s.asOf) + '.json', import.meta.url), 'utf8');
+  assert.deepEqual(JSON.parse(archive), s);
   assert.deepEqual(
     s.pairs.map((p) => [p.base, p.quote]),
     PAIRS,
@@ -90,4 +92,17 @@ test('the shipped snapshot covers every configured pair with consistent totals a
     );
     assert.ok(Math.abs(stat.groups.reduce((acc, g) => acc + g.gap, 0)) < 1e-9);
   }
+});
+
+test('concentration recalculates both denominators after the largest pool is removed', () => {
+  const rows = [
+    { id: 'largest', venue: 'A', volume: 60, reserve: 40, price: 1 },
+    { id: 'other', venue: 'B', volume: 30, reserve: 20, price: 1 },
+    { id: 'third', venue: 'C', volume: 10, reserve: 40, price: 1 },
+  ];
+  const result = concentration(summarize(rows, 1, 10), 1, 10);
+  assert.equal(result.share, 0.6);
+  assert.equal(result.nextLeader.id, 'B');
+  assert.ok(Math.abs(result.nextLeader.gap - (0.75 - 1/3) * 100) < 1e-8);
+  assert.equal(concentration(summarize(rows.slice(0, 1), 1, 10), 1, 10).nextLeader, null);
 });

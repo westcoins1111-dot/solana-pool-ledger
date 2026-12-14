@@ -8,9 +8,9 @@ A market research dashboard for writers and analysts covering Solana DEXs. Choos
 
 ## A finding you can reproduce
 
-In the **13 December 2026, 20:42 UTC** snapshot, 14 of the first 20 SOL/USDC search results qualified. Together they accounted for $76.14 million in reported 24h volume and $40.60 million in reserves. Orca had 52.5% of that volume and 35.1% of the reserves, a gap of +17.4 percentage points. These figures describe this sample at collection time. A fresh query can change the result. [Inspect the saved observations](data/snapshot.json).
+In the **13 December 2026, 20:42 UTC** snapshot, 14 of the first 20 SOL/USDC search results qualified. Together they accounted for $76.14 million in reported 24h volume and $40.60 million in reserves. One Orca pool accounted for 52.5% of sampled volume. Excluding it moves HumidiFi to the top of the remaining venues by volume share minus reserve share (+25.4 percentage points). In the full sample, Orca had 52.5% of the volume and 35.1% of the reserves, a gap of +17.4 percentage points. These figures describe this sample at collection time. A fresh query can change the result. [Inspect the saved observations](data/snapshots/2026-12-13T20-42-52-826Z.json).
 
-A different question arises in JUP/SOL. All six eligible pool marks were roughly 25 basis points below the USD-derived reference in the saved snapshot. Changing the band from ±25 bp to ±10 bp moved the share of volume belonging to in-band pools from 100% to 0%. Independent market and pool timestamps matter when interpreting small price differences. [Explore JUP/SOL at ±10 bp](https://westcoins1111-dot.github.io/solana-pool-ledger/?pair=JUP-SOL&band=10).
+A different question arises in JUP/SOL. All six eligible pool marks were roughly 25 basis points below the USD-derived reference in the saved snapshot. Changing the band from ±25 bp to ±10 bp moved the share of volume belonging to in-band pools from 100% to 0%. Independent market and pool timestamps matter when interpreting small price differences. [Explore JUP/SOL at ±10 bp](https://westcoins1111-dot.github.io/solana-pool-ledger/?pair=JUP-SOL&band=10&snapshot=2026-12-13T20-42-52-826Z).
 
 ![Venue comparison and price-band controls for Jupiter against SOL](docs/comparison.png)
 
@@ -24,7 +24,7 @@ cd solana-pool-ledger
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000` in a modern browser. The bundled snapshot works immediately. **Refresh data** requests all four markets and replaces the current view after all providers succeed. A failed refresh leaves the displayed snapshot and its date intact. Reloading opens the shipped snapshot.
+Open `http://127.0.0.1:8000` in a modern browser. The bundled snapshot works immediately. **Refresh data** requests all four markets and replaces the current view after all providers succeed. A failed refresh leaves the displayed snapshot and its date intact. Published notes link to a dated archive. Browser refreshes are local observations. Attach the **full evidence JSON** to a live note to share its exact inputs, pair and band. The CSV follows the visible table filter.
 
 To replace the shipped snapshot and check the calculations, use Node.js 22 or newer in the repository root. The builder writes to a temporary file first and renames it only after every pair has been collected.
 

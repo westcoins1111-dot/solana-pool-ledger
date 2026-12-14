@@ -96,6 +96,17 @@ export function summarize(rows, reference, tolerance) {
     .sort((a, b) => b.volume - a.volume);
   return { pools, volume, reserve, groups, inside, outside, unknown };
 }
+export function snapshotId(asOf) {
+  return new Date(asOf).toISOString().replace(/[:.]/g, '-');
+}
+
+export function concentration(summary, reference, tolerance) {
+  const largest = summary.pools.reduce((a, b) => a.volume >= b.volume ? a : b);
+  const remainder = summary.pools.filter(row => row.id !== largest.id);
+  const groups = summarize(remainder, reference, tolerance).groups;
+  const nextLeader = groups.length ? groups.reduce((a, b) => a.gap >= b.gap ? a : b) : null;
+  return { largest, share: largest.volume / summary.volume, nextLeader };
+}
 async function json(url) {
   const response = await fetch(url, {
     headers: { Accept: 'application/json' },
