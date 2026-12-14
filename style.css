@@ -14,6 +14,13 @@
 * {
   box-sizing: border-box;
 }
+.study { display: grid; grid-template-columns: 1fr 1.35fr; gap: 24px; align-items: center; margin-top: 18px; }
+.study p { margin: 10px 0; }
+.study .address { overflow-wrap: anywhere; font: 12px var(--mono); }
+.study figure { margin: 0; min-width: 0; }
+.study img { display: block; width: 100%; height: auto; }
+.study figcaption { margin-top: 6px; font-size: 13px; }
+@media (max-width: 760px) { .study { grid-template-columns: minmax(0, 1fr); } }
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 20px;

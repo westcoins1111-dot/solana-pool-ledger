@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 448" role="img" aria-labelledby="title desc">
+  <title id="title">One Orca pool’s share of sampled SOL/USDC volume</title>
+  <desc id="desc">Each green bar gives the tracked pool's share of reported rolling 24-hour volume among eligible pools. The label below each bar gives the largest venue gap after excluding this pool.</desc>
+  <rect width="640" height="448" fill="#f7f8f1"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#193a31" font-size="17">
+    <text x="28" y="32" font-size="13" letter-spacing="2">POOL LEDGER  /  SOLANA MAINNET</text>
+    <text x="28" y="74" font-size="29" font-weight="700">One Orca pool’s share of SOL/USDC volume</text>
+    <text x="28" y="103">Share of each sample’s rolling 24-hour volume</text>
+    <g transform="translate(0 148)">
+    <text x="28" y="0" font-weight="650">2026-12-13 20:42 UTC</text>
+    <text x="612" y="0" text-anchor="end">14 of 20 pools qualified</text>
+    <rect x="28" y="12" width="584" height="15" fill="#dae1d7"/>
+    <rect x="28" y="12" width="306.66" height="15" fill="#17664f"/>
+    <text x="28" y="52" fill="#104a39" font-weight="700">52.5%</text>
+    <text x="612" y="52" text-anchor="end">After exclusion · HumidiFi  +25.4 pp</text>
+  </g>
+<g transform="translate(0 250)">
+    <text x="28" y="0" font-weight="650">2026-12-14 02:19 UTC</text>
+    <text x="612" y="0" text-anchor="end">15 of 20 pools qualified</text>
+    <rect x="28" y="12" width="584" height="15" fill="#dae1d7"/>
+    <rect x="28" y="12" width="306.88" height="15" fill="#17664f"/>
+    <text x="28" y="52" fill="#104a39" font-weight="700">52.5%</text>
+    <text x="612" y="52" text-anchor="end">After exclusion · HumidiFi  +23.6 pp</text>
+  </g>
+    <path d="M28 336 H612" stroke="#becabf"/>
+    <text x="28" y="362" font-size="15">After exclusion, each venue’s volume and reserve shares are recalculated.</text>
+    <text x="28" y="384" font-size="15">The label gives the largest volume share minus reserve share, in points.</text>
+    <text x="28" y="406" font-size="15">Page-one samples. Captures less than 24 hours apart overlap.</text>
+    <text x="28" y="430" font-size="13">Westcoins Research · Powered by CoinGecko API and GeckoTerminal</text>
+  </g>
+</svg>

@@ -37,6 +37,7 @@
       <h1>Where the volume flows.</h1>
       <p class="deck">
         Compare each venue’s share of trading with its share of pool reserves.
+        <a href="#study">See the Orca concentration study.</a>
       </p>
       <div id="pairs" class="chips" role="group" aria-label="Token pair"></div>
       <section class="hero" aria-label="Selected market">
@@ -148,6 +149,19 @@
           </table>
         </div>
         <p id="evidenceNote" class="footnote"></p>
+      </section>
+      <section id="study" class="panel study" aria-labelledby="studyTitle">
+        <div>
+          <p class="section-kicker">SOL/USDC · Archived observations</p>
+          <h2 id="studyTitle">One pool carried half the sampled volume.</h2>
+          <p>The same Orca pool accounted for 52.5% of reported 24-hour volume in two captures taken five hours and 37 minutes apart. Excluding it put HumidiFi first on volume share minus reserve share both times. The two rolling windows overlap.</p>
+          <p>Explore the dated evidence for <a href="?pair=SOL-USDC&amp;snapshot=2026-12-13T20-42-52-826Z#evidence">December 13 at 20:42 UTC</a> and <a href="?pair=SOL-USDC&amp;snapshot=2026-12-14T02-19-57-129Z#evidence">December 14 at 02:19 UTC</a>.</p>
+          <p>Tracked Orca pool<br><a class="address" href="https://www.geckoterminal.com/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE">Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE</a></p>
+        </div>
+        <figure>
+          <a href="docs/sol-usdc-study.svg"><img src="docs/sol-usdc-study.svg" width="640" height="448" alt="Orca share, 52.5% of both samples. After removing Orca’s tracked pool, HumidiFi led by +25.4 and +23.6 percentage points."></a>
+          <figcaption>Download chart · <a href="docs/sol-usdc-study.png" download>PNG</a> · <a href="docs/sol-usdc-study.svg" download>SVG</a></figcaption>
+        </figure>
       </section>
       <section id="method" class="method">
         <div>
